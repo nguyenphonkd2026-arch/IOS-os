@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone Ultimate Edition</title>
+    <style>
+        :root {
+            --bg-home: url('https://images.unsplash.com/photo-1614850523296-d8c1af93d400?q=80&w=2070&auto=format&fit=crop');
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #000; font-family: -apple-system, sans-serif; overflow: hidden; }
+
+        .iphone {
+            position: relative; width: 360px; height: 740px;
+            background: #000; border: 12px solid #222; border-radius: 55px;
+            box-shadow: 0 0 100px rgba(0,0,0,0.9); overflow: hidden;
+        }
+
+        /* BOOT SCREEN 15S */
+        #boot-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 30000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .apple-logo { width: 80px; filter: invert(1); animation: pulse 3s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+        /* MAIN UI */
+        .main-ui { width: 100%; height: 100%; background: var(--bg-home) center/cover; opacity: 0; transition: opacity 1s; position: relative; }
+
+        /* DYNAMIC ISLAND */
+        .island {
+            position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+            width: 115px; height: 35px; background: #000; border-radius: 20px;
+            z-index: 25000; transition: 0.5s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+            display: flex; align-items: center; justify-content: center; color: white; cursor: pointer;
+        }
+        .island.playing { width: 220px; height: 45px; justify-content: space-between; padding: 0 20px; }
+        .music-wave { display: none; align-items: center; gap: 3px; }
+        .island.playing .music-wave { display: flex; }
+        .bar { width: 3px; height: 12px; background: #1db954; animation: wave 0.5s infinite alternate; }
+        @keyframes wave { from { height: 5px; } to { height: 18px; } }
+
+        /* CONTROL CENTER */
+        #control-center {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(30px);
+            z-index: 20000; transform: translateY(-100%);
+            transition: transform 0.4s cubic-bezier(0.1, 0.8, 0.2, 1);
+            padding: 60px 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;
+        }
+        #control-center.active { transform: translateY(0); }
+        .cc-card { background: rgba(255,255,255,0.2); border-radius: 20px; padding: 15px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; color: white; }
+
+        /* APP SCREEN */
+        #app-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10000; transform: translateY(100%);
+            transition: 0.5s cubic-bezier(0.1, 0.9, 0.2, 1);
+            background-size: cover; background-position: center;
+            display: flex; align-items: center; justify-content: center;
+        }
+        #app-screen.open { transform: translateY(0); }
+
+        /* HOME UI */
+        .clock { color: white; font-size: 65px; font-weight: 700; text-align: center; padding-top: 60px; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 20px; }
+        .app-icon { width: 65px; height: 65px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 35px; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        
+        .dock { position: absolute; bottom: 90px; width: 90%; left: 5%; height: 90px; background: rgba(255,255,255,0.2); backdrop-filter: blur(20px); border-radius: 35px; display: flex; justify-content: space-evenly; align-items: center; }
+        .nav-bar { position: absolute; bottom: 0; width: 100%; height: 75px; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 21000; }
+        .square-home { width: 38px; height: 38px; border: 3px solid #fff; border-radius: 10px; cursor: pointer; }
+        
+        .control-trigger { position: absolute; top: 0; right: 0; width: 80px; height: 40px; z-index: 26000; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="iphone">
+        <div id="boot-screen">
+            <img class="apple-logo" src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg">
+            <p style="color:white; font-size:12px; margin-top:15px;">Đang tải hệ thống...</p>
+        </div>
+
+        <div class="control-trigger" onclick="toggleCC()"></div>
+
+        <div id="control-center">
+            <div class="cc-card">
+                <div style="font-size:24px;">✈️ 📶 🌐 🔹</div>
+            </div>
+            <div class="cc-card" style="flex-direction:column; align-items:center;">
+                <div id="cc-music-status">Nhạc đang dừng</div>
+                <button onclick="toggleMusic()" style="margin-top:10px; border-radius:10px; border:none; padding:5px 15px;">Play/Pause</button>
+            </div>
+            <div class="cc-card" style="grid-column: span 2;">
+                <p>Độ sáng: [|||||||||||||||] 100%</p>
+            </div>
+            <button onclick="toggleCC()" style="grid-column: span 2; background:rgba(255,255,255,0.3); color:white; border:none; padding:10px; border-radius:15px;">Vuốt lên để đóng</button>
+        </div>
+
+        <div class="main-ui" id="main-ui">
+            <div class="island" id="island" onclick="toggleMusic()">
+                <div class="music-wave"><div class="bar"></div><div class="bar" style="animation-delay:0.1s"></div></div>
+                <span id="island-txt" style="font-size:10px; margin: 0 10px;">•••</span>
+                <div class="music-wave"><div class="bar"></div><div class="bar" style="animation-delay:0.2s"></div></div>
+            </div>
+
+            <div class="clock" id="time">00:00</div>
+            
+            <div class="grid">
+                <div class="app-icon" style="background:#28cd41; grid-column:span 2; grid-row:span 2; font-size:60px" onclick="openApp('Gọi điện', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1964&auto=format&fit=crop')">📞</div>
+                <div class="app-icon" style="background:#fff" onclick="openApp('Máy ảnh', 'https://images.unsplash.com/photo-1510127034890-ba27508e9f1c?q=80&w=2070&auto=format&fit=crop')">📷</div>
+                <div class="app-icon" style="background:#000" onclick="toggleMusic()">🎵</div>
+            </div>
+
+            <div id="app-screen">
+                <h2 id="app-title" style="color:white; background:rgba(0,0,0,0.5); padding:10px 20px; border-radius:15px;">App</h2>
+            </div>
+
+            <div class="dock">
+                <div class="app-icon" style="background:#3b5998; color:white; font-size:15px; font-weight:bold" onclick="openApp('FB', 'https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=2070&auto=format&fit=crop')">FB</div>
+                <div class="app-icon" style="background:#000; color:white; font-size:12px; font-weight:bold" onclick="openApp('TikTok', 'https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?q=80&w=1974&auto=format&fit=crop')">TikTok</div>
+            </div>
+
+            <div class="nav-bar"><div class="square-home" onclick="goHome()"></div></div>
+        </div>
+    </div>
+
+    <audio id="myAudio" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+    <script>
+        // BOOT 15s
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('boot-screen').style.display = 'none';
+                document.getElementById('main-ui').style.opacity = '1';
+            }, 15000);
+        };
+
+        function updateTime() {
+            const d = new Date();
+            document.getElementById('time').innerText = d.getHours().toString().padStart(2,'0') + ":" + d.getMinutes().toString().padStart(2,'0');
+        }
+        setInterval(updateTime, 1000); updateTime();
+
+        // CONTROL CENTER
+        function toggleCC() {
+            document.getElementById('control-center').classList.toggle('active');
+        }
+
+        // NHẠC LOGIC
+        let isPlaying = false;
+        const audio = document.getElementById("myAudio");
+
+        function toggleMusic() {
+            const island = document.getElementById("island");
+            const txt = document.getElementById("island-txt");
+            const status = document.getElementById("cc-music-status");
+
+            if (!isPlaying) {
+                island.classList.add("playing");
+                txt.innerText = "Music Playing";
+                status.innerText = "Đang phát: SoundHelix";
+                audio.play(); 
+                isPlaying = true;
+            } else {
+                island.classList.remove("playing");
+                txt.innerText = "•••";
+                status.innerText = "Nhạc đang dừng";
+                audio.pause(); 
+                isPlaying = false;
+            }
+        }
+
+        // OPEN APP (CHE KÍN)
+        function openApp(name, img) {
+            const screen = document.getElementById('app-screen');
+            document.getElementById('app-title').innerText = name;
+            screen.style.backgroundImage = `url('${img}')`;
+            screen.classList.add('open');
+        }
+
+        // NÚT VUÔNG THOÁT TỔNG LỰC
+        function goHome() {
+            document.getElementById('app-screen').classList.remove('open');
+            document.getElementById('control-center').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
